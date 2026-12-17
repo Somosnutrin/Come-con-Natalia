@@ -1,0 +1,116 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        (
+          request.auth.token.email == 'natalia@somosnutrin.com' ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll([
+        'nombre',
+        'apellido',
+        'email',
+        'usaGlp1',
+        'origen',
+        'programaInteres',
+        'estado',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'nombre',
+        'apellido',
+        'email',
+        'usaGlp1',
+        'origen',
+        'programaInteres',
+        'estado',
+        'createdAt'
+      ]) &&
+      data.nombre is string &&
+      data.nombre.size() >= 1 &&
+      data.nombre.size() <= 80 &&
+      data.apellido is string &&
+      data.apellido.size() >= 1 &&
+      data.apellido.size() <= 80 &&
+      data.email is string &&
+      data.email.size() >= 5 &&
+      data.email.size() <= 160 &&
+      data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+      data.usaGlp1 in ['si', 'no'] &&
+      data.origen in ['guia_glp1', 'lista_espera'] &&
+      data.programaInteres is string &&
+      data.programaInteres.size() <= 100 &&
+      data.estado in ['pendiente', 'enviado'] &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'createdAt']) &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 160 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        data.createdAt is timestamp;
+    }
+
+    match /registrations/{registrationId} {
+      allow get: if isValidId(registrationId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(registrationId) &&
+        isValidRegistration(incoming()) &&
+        incoming().estado == 'pendiente' &&
+        incoming().createdAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(registrationId) &&
+        isValidRegistration(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['estado']);
+      allow delete: if isValidId(registrationId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(adminId) &&
+        isValidAdmin(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminId) &&
+        isAdmin() &&
+        adminId != request.auth.uid;
+    }
+  }
+}

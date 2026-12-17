@@ -1,0 +1,101 @@
+{
+  "entities": {
+    "Registration": {
+      "title": "Registration",
+      "description": "Registro de persona interesada en la guía Fiestas con GLP1 o en la lista de espera de programas online.",
+      "type": "object",
+      "properties": {
+        "nombre": {
+          "type": "string",
+          "description": "Nombre de la persona registrada.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "apellido": {
+          "type": "string",
+          "description": "Apellido de la persona registrada.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Correo electrónico para enviar la guía en PDF o avisos de lanzamiento.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "usaGlp1": {
+          "type": "string",
+          "description": "Indica si la persona es usuaria actual de medicación GLP1/GIP.",
+          "enum": ["si", "no"]
+        },
+        "origen": {
+          "type": "string",
+          "description": "Botón o flujo desde donde se registró la persona.",
+          "enum": ["guia_glp1", "lista_espera"]
+        },
+        "programaInteres": {
+          "type": "string",
+          "description": "Programa online priorizado al anotarse.",
+          "maxLength": 100
+        },
+        "estado": {
+          "type": "string",
+          "description": "Estado del envío del material PDF por correo.",
+          "enum": ["pendiente", "enviado"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor al momento de guardar el registro."
+        }
+      },
+      "required": [
+        "nombre",
+        "apellido",
+        "email",
+        "usaGlp1",
+        "origen",
+        "programaInteres",
+        "estado",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Usuario autorizado a administrar y exportar la base de registros.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Correo electrónico verificado de la administradora.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha de alta del acceso administrativo."
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/registrations/{registrationId}": {
+      "schema": {
+        "$ref": "#/entities/Registration"
+      },
+      "description": "Base de contactos registrados para recibir la guía PDF y novedades de programas online."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Lista de administradores autorizados a consultar y exportar registros."
+    }
+  }
+}

@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Montserrat", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Paleta editorial mediterránea moderna · Nutrin / Natalia Sandoval */
+  /* [confirmar HEX del bordó del manual de marca] */
+  --color-bordo: #6B1D2F;
+  --color-bordo-hover: #531423;
+  --color-negro-calido: #100D0C;
+  --color-espresso: #322A22;
+  --color-tierra: #4F4438;
+  --color-cacao: #685D50;
+  --color-piedra: #7F7568;
+  --color-harina-oscura: #9A9183;
+  --color-arena: #B4AFA6;
+  --color-harina: #E8E4DD;
+  --color-papel: #FFFFFF;
+  --color-lino: #FAF8F5;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-negro-calido);
+    background-color: var(--color-papel);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-bordo);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
