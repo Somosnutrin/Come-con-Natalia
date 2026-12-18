@@ -2,6 +2,7 @@
   "framework": "vite",
   "buildCommand": "bun run build --base=/",
   "outputDirectory": "dist",
+  "trailingSlash": false,
   "redirects": [
     { "source": "/natalia", "destination": "/", "permanent": false },
     { "source": "/natalia/:path*", "destination": "/:path*", "permanent": false }
